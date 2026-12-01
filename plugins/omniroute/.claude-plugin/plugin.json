@@ -1,0 +1,16 @@
+{
+  "name": "omniroute",
+  "version": "0.1.0",
+  "description": "Install, run and use the OmniRoute AI gateway (one OpenAI-compatible endpoint in front of many LLM providers), and point Claude Code at it.",
+  "author": {
+    "name": "nikkopgm"
+  },
+  "homepage": "https://github.com/cheaper-inference/OmniRoute",
+  "keywords": [
+    "omniroute",
+    "llm",
+    "gateway",
+    "router",
+    "fallback"
+  ]
+}

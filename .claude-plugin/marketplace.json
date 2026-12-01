@@ -1,0 +1,13 @@
+{
+  "name": "dauntless",
+  "owner": {
+    "name": "nikkopgm"
+  },
+  "plugins": [
+    {
+      "name": "omniroute",
+      "source": "./plugins/omniroute",
+      "description": "Install, run and use the OmniRoute AI gateway, and point Claude Code at it."
+    }
+  ]
+}
