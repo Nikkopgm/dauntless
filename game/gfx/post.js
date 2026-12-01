@@ -12,8 +12,8 @@ import { FXAAShader } from '../lib/shaders/FXAAShader.js';
 // ombres légèrement bleutées / hautes lumières chaudes, vignette.
 const GradeShader = {
   uniforms: {
-    tDiffuse: { value: null }, uSat: { value: 1.12 }, uContrast: { value: 1.06 },
-    uShadow: { value: new THREE.Color(0.93, 0.97, 1.06) }, uHigh: { value: new THREE.Color(1.05, 1.0, 0.93) },
+    tDiffuse: { value: null }, uSat: { value: 1.2 }, uContrast: { value: 1.08 },
+    uShadow: { value: new THREE.Color(0.9, 0.97, 1.1) }, uHigh: { value: new THREE.Color(1.06, 1.01, 0.92) },
     uVignette: { value: 0.32 }, uTint: { value: new THREE.Color(1, 1, 1) }, uHurt: { value: 0 },
   },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',

@@ -153,11 +153,39 @@ const ZCOL = {
   geo.setAttribute('lava', new THREE.Float32BufferAttribute(lava, 1));
   geo.computeVertexNormals();
   const mat = new THREE.MeshLambertMaterial({ vertexColors: true, map: TEX.ground });
+  mat.customProgramCacheKey = () => 'terrain-peint';
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.uTime = matShared.uTime;
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float lava; varying float vLava; varying vec3 vWp;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLava = lava; vWp = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime; varying float vLava; varying vec3 vWp;')
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float lava; varying float vLava; varying vec3 vWp; varying vec3 vNw;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLava = lava; vWp = position; vNw = normal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+      uniform float uTime; varying float vLava; varying vec3 vWp; varying vec3 vNw;
+      float th(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+      float tn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(th(i), th(i + vec2(1, 0)), f.x), mix(th(i + vec2(0, 1)), th(i + vec2(1, 1)), f.x), f.y); }
+      // Bruit « coup de pinceau » : légèrement posterisé pour un rendu peint à la main
+      float brush(vec2 p){ float n = tn(p) * 0.6 + tn(p * 2.3 + 7.0) * 0.3 + tn(p * 5.1) * 0.1; return mix(n, floor(n * 5.0 + 0.5) / 5.0, 0.55); }`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+        {
+          // Grandes taches de couleur peintes : zones plus chaudes et plus froides
+          float b1 = brush(vWp.xz * 0.045), b2 = brush(vWp.xz * 0.16 + 31.0);
+          vec3 base = diffuseColor.rgb;
+          base *= 0.86 + b1 * 0.26;
+          base = mix(base, base * vec3(1.12, 1.06, 0.82), smoothstep(0.55, 0.8, b2) * 0.5);
+          base = mix(base, base * vec3(0.85, 0.95, 1.08), smoothstep(0.45, 0.2, b2) * 0.4);
+          // Falaises : strates de roche peintes sur les pentes raides
+          float slope = 1.0 - normalize(vNw).y;
+          float cliff = smoothstep(0.28, 0.5, slope + (b2 - 0.5) * 0.15);
+          float strata = floor(vWp.y * 0.55 + tn(vWp.xz * 0.08) * 1.6);
+          float band = fract(strata * 0.37);
+          vec3 rock = mix(vec3(0.46, 0.39, 0.34), vec3(0.66, 0.58, 0.5), band);
+          rock = mix(rock, rock * vec3(0.55, 0.42, 0.4), smoothstep(0.6, 0.1, dot(base, vec3(0.33))) * 0.6); // roches sombres en zone volcanique
+          rock *= 0.82 + 0.3 * brush(vec2(vWp.x + vWp.z, vWp.y * 3.0) * 0.35);
+          rock = mix(rock, vec3(0.92, 0.95, 1.0), smoothstep(30.0, 40.0, vWp.y) * 0.8); // neige des sommets
+          diffuseColor.rgb = mix(base, rock, cliff);
+          // Herbe plus claire sur le haut des bosses (lumière peinte)
+          diffuseColor.rgb *= 1.0 + (normalize(vNw).y - 0.85) * 0.6 * (1.0 - cliff);
+        }`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
         // Croûte sombre traversée de veines incandescentes qui s'écoulent lentement
         float flow = sin(vWp.x * 0.55 + sin(vWp.z * 0.35) * 2.0 - uTime * 0.6) * sin(vWp.z * 0.6 + sin(vWp.x * 0.3) * 2.0 + uTime * 0.4);
