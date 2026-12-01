@@ -19,6 +19,16 @@ Puis ouvrir http://<ip-du-pc>:8000 sur le téléphone (même Wi-Fi), en paysage.
 - Villageois animés qui saluent le joueur, habitants qui flânent
 - Bouton ⚙️ : qualité Bas / Moyen / Ultra (choisie automatiquement selon l'appareil, mémorisée)
 
+## Jeu de rôle
+- Roue de 5 sorts par classe (25 sorts : bonds, météores, chaînes d'éclairs, charges, buffs, ultimes…), touches 1 à 5
+- Arbre de talents : 3 branches (Férocité, Ténacité, Arcanes), 1 point par niveau
+- Sac 🎒 : 7 emplacements d'équipement, 36 places, comparaison des objets, vente et recyclage
+- Raretés Neutre, Rare, Épique, Légendaire ; le butin tombe des monstres (faisceau lumineux de la couleur de la rareté)
+- Récolte de matériaux (fer, bois, herbes, cristaux, obsidienne) et dépouilles de monstres
+- Forge : armes, armures, bijoux et potions ; catalyseurs (éclats, essence de colosse) pour viser les raretés hautes
+- Arme légendaire offerte au début de l'aventure
+- Zoom caméra (boutons ＋/－, pincement à deux doigts, molette), jeu en paysage
+
 ## Contenu
 - Personnages 3D animés (course, attaques, sorts, esquive, mort)
 - 5 classes jouables : Guerrier, Paladin, Voleur, Chasseur, Mage (compétence spéciale propre à chacune)
@@ -36,7 +46,7 @@ Détail fichier par fichier : `models/CREDITS.md`.
 Moteur 3D : three.js (licence MIT).
 
 ## Modifier le contenu
-- `data.js` : monstres, PNJ, quêtes, objets. `creatures.js` : modèle 3D et couleurs de chaque monstre et PNJ.
+- `data.js` : monstres, PNJ, quêtes, objets. `rpg/data.js` : sorts, talents, raretés, matériaux, recettes. `creatures.js` : modèle 3D et couleurs de chaque monstre et PNJ.
 - `main.js` : moteur de jeu. `gfx/` : ciel, post-traitement, eau, herbe, particules. `world/` : nature et village.
 - Nouveaux modèles 3D : `../tools/build-assets.mjs` (optimisation), vérification dans `dev/gallery.html`.
 - Tests : `?auto=mage&pos=x,z&t=0.75&gfx=medium` démarre directement à un endroit et une heure donnés.

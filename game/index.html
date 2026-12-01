@@ -26,9 +26,12 @@
     </div>
   </div>
   <div id="topBtns">
-    <button id="bLog" class="small">📜</button>
+    <button id="bLog" class="small" title="Journal (L)">📜</button>
+    <button id="bBag" class="small" title="Sac (B)">🎒</button>
+    <button id="bTal" class="small" title="Talents (T)">🌟<b id="talBadge" class="badge hidden">0</b></button>
     <button id="bGfx" class="small" title="Qualité graphique">⚙️</button>
   </div>
+  <div id="zoomBtns"><button id="bZin" class="zb" title="Rapprocher">＋</button><button id="bZout" class="zb" title="Éloigner">－</button></div>
   <div id="mapWrap"><canvas id="map" width="140" height="140"></canvas><div id="gold">0 🪙</div><div id="zoneName"></div></div>
   <div id="tracker"></div>
   <div id="boss" class="hidden"><div id="bossName"></div><div class="bar boss"><i id="bossF"></i></div></div>
@@ -38,7 +41,6 @@
   <div id="actions">
     <button id="bInteract" class="act hidden">Parler</button>
     <button id="bPotion" class="act round sm">🧪<b id="potN">3</b></button>
-    <button id="bSkill" class="act round md"><span id="skIco">💥</span><i id="skCd"></i></button>
     <button id="bDodge" class="act round md">💨</button>
     <button id="bAtk" class="act round lg">⚔️</button>
   </div>
@@ -68,7 +70,7 @@
   <h1>Écho des<br>Colosses</h1>
   <p>Chassez les colosses des Terres Sauvages.<br>Explorez, aidez le village de Brumeval, devenez légende.</p>
   <button id="bPlay">Jouer</button>
-  <p class="help">Mobile : joystick à gauche, glisser à droite pour la caméra.<br>Clavier : ZQSD/WASD, J attaque, Espace esquive, K compétence, R potion, E interagir.</p>
+  <p class="help">Mobile : joystick à gauche, glisser à droite pour la caméra.<br>Clavier : ZQSD/WASD, J attaque, 1-5 sorts, Espace esquive, R potion, E interagir, B sac, T talents, molette zoom.</p>
 </div>
 
 <div id="classSel" class="hidden">
@@ -76,6 +78,8 @@
   <div id="classList"></div>
   <button id="bStart">Commencer l'aventure</button>
 </div>
+
+<div id="rotate"><div class="rph">📱</div><p>Tournez votre téléphone<br>en mode paysage</p></div>
 
 <div id="dead" class="hidden"><h1>Vous êtes tombé…</h1><p>Retour au village.</p></div>
 
