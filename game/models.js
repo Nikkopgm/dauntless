@@ -1,7 +1,7 @@
 // Personnages 3D animés (pack « KayKit Adventurers » de Kay Lousberg, licence CC0).
 // Chaque classe utilise un modèle, n'affiche que ses armes et associe ses animations.
 import * as THREE from './lib/three.module.min.js';
-import { GLTFLoader } from './lib/loaders/GLTFLoader.js';
+import { loadGLB } from './assets.js';
 
 const WEAPONS = new Set(['1H_Sword_Offhand', 'Badge_Shield', 'Rectangle_Shield', 'Round_Shield', 'Spike_Shield', '1H_Sword', '2H_Sword',
   '1H_Axe_Offhand', 'Barbarian_Round_Shield', '1H_Axe', '2H_Axe', 'Mug', 'Spellbook', 'Spellbook_open', '1H_Wand', '2H_Staff',
@@ -30,14 +30,11 @@ export const MODEL_CFG = {
   },
 };
 
-const loader = new GLTFLoader();
-const cache = {};
 const HEIGHT = 2.9; // taille du héros en unités du monde
 
 export async function loadHero(cls) {
   const c = MODEL_CFG[cls];
-  cache[c.file] ||= loader.loadAsync(`models/${c.file}.glb`);
-  const gltf = await cache[c.file];
+  const gltf = await loadGLB(`models/${c.file}.glb`);
   const model = gltf.scene;
   model.scale.setScalar(1);
   model.position.set(0, 0, 0);

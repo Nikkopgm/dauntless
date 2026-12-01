@@ -49,10 +49,11 @@ export const ZONES = {
   volcanic: { name: 'Crêtes de Braise', hint: 'Niveau 7-10' },
 };
 
+// Le modèle 3D et les couleurs de chaque monstre sont réglés dans creatures.js (CREATURES).
 // attacks : bite (morsure devant), slam (zone autour), charge (ligne), leap (saut sur le joueur)
 export const MONSTERS = {
   sanglier: {
-    name: 'Sanglier épineux', lvl: 1, hp: 45, speed: 5, size: 1, xp: 25, gold: 3, aggro: 12, leash: 35,
+    name: 'Aurochs des prés', lvl: 1, hp: 45, speed: 5, size: 1, xp: 25, gold: 3, aggro: 12, leash: 35,
     color: 0x7a5a3a, color2: 0x4a3420, horns: true, fur: true,
     attacks: [{ type: 'bite', range: 1.5, windup: 0.7, dmg: 7 }],
   },
@@ -73,7 +74,7 @@ export const MONSTERS = {
     ],
   },
   salamandre: {
-    name: 'Salamandre ardente', lvl: 7, hp: 200, speed: 6, size: 1.3, xp: 100, gold: 12, aggro: 16, leash: 40,
+    name: 'Drake ardent', lvl: 7, hp: 200, speed: 6, size: 1.3, xp: 100, gold: 12, aggro: 16, leash: 40,
     color: 0xa0401a, color2: 0x3a1a10, eye: 0xffee55, tail: true, spikes: true, glow: 0xff6a20,
     attacks: [
       { type: 'bite', range: 1.8, windup: 0.6, dmg: 20 },
@@ -129,13 +130,13 @@ export const NPCS = {
 export const QUESTS = [
   {
     id: 'q1', giver: 'maelle', turnin: 'maelle', title: 'Les prés menacés',
-    text: 'Les sangliers épineux ravagent nos champs. Va dans les Prés d\'Or, à l\'ouest, et chasses-en quatre.',
-    done: 'Bien joué ! Tu as l\'étoffe d\'un vrai chasseur.', remind: 'Les sangliers sont à l\'ouest, dans les Prés d\'Or.',
+    text: 'Les aurochs sauvages ravagent nos champs. Va dans les Prés d\'Or, à l\'ouest, et chasses-en quatre.',
+    done: 'Bien joué ! Tu as l\'étoffe d\'un vrai chasseur.', remind: 'Les aurochs sont à l\'ouest, dans les Prés d\'Or.',
     obj: [{ t: 'kill', id: 'sanglier', n: 4 }], rew: { xp: 120, gold: 25 },
   },
   {
     id: 'q2', giver: 'brann', turnin: 'brann', title: 'Du métal digne de ce nom', req: ['q1'],
-    text: 'Ta hache est émoussée. Rapporte-moi la preuve de ta force : six sangliers de plus, et je la reforge.',
+    text: 'Ta hache est émoussée. Rapporte-moi la preuve de ta force : six aurochs de plus, et je la reforge.',
     done: 'Voilà, essaie-la maintenant. Elle chante quand elle tranche !',
     obj: [{ t: 'kill', id: 'sanglier', n: 6 }], rew: { xp: 150, weapon: 1 },
   },
@@ -177,7 +178,7 @@ export const QUESTS = [
   },
   {
     id: 'q9', giver: 'maelle', turnin: 'maelle', title: 'Les gardiens des braises', req: ['q7', 'q8'], minLvl: 7,
-    text: 'Les salamandres ardentes gardent le chemin du Pyrocorne. Ouvre-toi la voie : six salamandres.',
+    text: 'Les drakes ardents gardent le chemin du Pyrocorne. Ouvre-toi la voie : six drakes.',
     done: 'Le chemin est libre. Il est temps d\'affronter la bête.',
     obj: [{ t: 'kill', id: 'salamandre', n: 6 }], rew: { xp: 700, gold: 80 },
   },

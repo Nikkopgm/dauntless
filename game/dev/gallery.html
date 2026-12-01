@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Galerie des modèles</title>
+<style>html,body{margin:0;height:100%;background:#1a1a22;overflow:hidden;font:12px sans-serif;color:#ddd}#info{position:fixed;left:8px;top:6px}</style>
+</head>
+<body>
+<div id="info">Galerie des modèles — ?set=creatures|npc|nature|village · glisser pour tourner</div>
+<script type="importmap">{ "imports": { "three": "../lib/three.module.min.js" } }</script>
+<script type="module">
+// Page de contrôle : affiche côte à côte tous les modèles d'un groupe, avec les réglages du jeu
+// (teintes des créatures, mise à l'échelle). Sert à vérifier un nouvel asset avant de l'utiliser.
+import * as THREE from '../lib/three.module.min.js';
+import { loadGLB, cloneSkinned, fitSize, bakeStatic, sceneByName } from '../assets.js';
+import { CREATURES, attachCreature, VILLAGERS, WANDERERS, makeVillager } from '../creatures.js';
+
+const set = new URLSearchParams(location.search).get('set') || 'creatures';
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8aa0c0);
+scene.add(new THREE.HemisphereLight(0xd0e0ff, 0x6a5a4a, 1.4));
+const sun = new THREE.DirectionalLight(0xfff0dd, 2.6); sun.position.set(20, 40, 25); sun.castShadow = true;
+Object.assign(sun.shadow.camera, { left: -60, right: 60, top: 60, bottom: -60 }); sun.shadow.mapSize.set(2048, 2048);
+scene.add(sun);
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0x6a8a4a }));
+ground.receiveShadow = true; scene.add(ground);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 1000);
+const mixers = [];
+
+function label(text, x, y) {
+  const cv = document.createElement('canvas'); cv.width = 256; cv.height = 48;
+  const c = cv.getContext('2d'); c.fillStyle = '#000a'; c.fillRect(0, 0, 256, 48); c.fillStyle = '#fff'; c.font = '22px sans-serif'; c.textAlign = 'center'; c.fillText(text, 128, 32);
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(cv), depthTest: false })); s.scale.set(4, 0.75, 1); s.position.set(x, y, 0); scene.add(s);
+}
+let x = 0, span = 0;
+async function addRow(items) {
+  for (const [name, make, w] of items) {
+    const g = new THREE.Group(); g.position.x = x + w / 2; scene.add(g);
+    const r = await make(g);
+    if (r?.mixer) mixers.push(r.mixer);
+    const b = new THREE.Box3().setFromObject(g); label(name, x + w / 2, b.max.y + 1);
+    x += w + 1.5;
+  }
+  span = x;
+}
+if (set === 'creatures') {
+  await addRow(Object.entries(CREATURES).map(([type, c]) => {
+    const size = { sanglier: 1, loup: 1.1, crapaud: 1.4, salamandre: 1.3, ronceroc: 3, pyrocorne: 3.6 }[type];
+    return [type, async (g) => { const r = await attachCreature(type, { size, boss: size > 2 }, g); g.rotation.y = 0.8; r.play('walk'); return r; }, size * c.len];
+  }));
+} else if (set === 'npc') {
+  const all = [...Object.entries(VILLAGERS).map(([k, v]) => [k, v]), ...WANDERERS.map((w, i) => [`passant ${i + 1}`, w])];
+  await addRow(all.map(([k, v]) => [k, async (g) => { const r = await makeVillager(v.file, v.h, v.tint); g.add(r.model); r.play('Wave'); return r; }, 2]));
+} else {
+  const gltf = await loadGLB(`models/${set}.glb`);
+  const names = gltf.scenes.map((s) => s.name).filter((n) => !n.endsWith('_lod'));
+  await addRow(names.map((n) => [n, async (g) => {
+    const b = bakeStatic(sceneByName(gltf, n).clone());
+    const s = (set === 'village' ? 8 : 3) / Math.max(b.height, b.radius);
+    for (const p of b.parts) { const m = new THREE.Mesh(p.geometry, p.material); m.scale.setScalar(s); m.castShadow = true; g.add(m); }
+  }, set === 'village' ? 9 : 4]));
+}
+let yaw = 0.35, drag = null;
+addEventListener('pointerdown', (e) => { drag = e.clientX; });
+addEventListener('pointermove', (e) => { if (drag !== null) { yaw += (e.clientX - drag) * 0.004; drag = e.clientX; } });
+addEventListener('pointerup', () => { drag = null; });
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = clock.getDelta(); for (const m of mixers) m.update(dt);
+  const cx = span / 2, d = Math.max(14, span * 0.62);
+  camera.position.set(cx + Math.sin(yaw) * d * 0.3, d * 0.32, Math.cos(yaw) * d);
+  camera.lookAt(cx, 2, 0);
+  renderer.render(scene, camera);
+});
+window.__ready = true;
+</script>
+</body>
+</html>

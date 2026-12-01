@@ -1,0 +1,14 @@
+{
+  "name": "echo-colosses-tools",
+  "private": true,
+  "type": "module",
+  "description": "Préparation des assets 3D (optimisation glTF, textures WebP, niveaux de détail)",
+  "scripts": { "assets": "node build-assets.mjs" },
+  "dependencies": {
+    "@gltf-transform/core": "^4",
+    "@gltf-transform/extensions": "^4",
+    "@gltf-transform/functions": "^4",
+    "meshoptimizer": "^1.0",
+    "sharp": "^0.35"
+  }
+}
